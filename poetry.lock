@@ -1385,6 +1385,7 @@ files = [
 [package.dependencies]
 attrs = ">=22.2.0"
 rpds-py = ">=0.7.0"
+typing-extensions = {version = ">=4.4.0", markers = "python_version < \"3.13\""}
 
 [[package]]
 name = "requests"
@@ -1756,5 +1757,5 @@ files = [
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.14"
-content-hash = "8552cf30b7bf36d79a9987aed53f65eb19b67e62e817baaec001ba61e5b130b3"
+python-versions = ">=3.12"
+content-hash = "5c02a0ee6d2d7bfd8dfc0a3fcd9be256efeec952c639fc7f151f059f519e9ba2"
