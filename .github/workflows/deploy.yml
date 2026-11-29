@@ -83,8 +83,6 @@ jobs:
             git checkout develop
             git reset --hard origin/develop
 
-            poetry install --without dev --no-interaction
-            poetry run python manage.py migrate --noinput
-            poetry run python manage.py collectstatic --noinput
-            sudo systemctl restart gunicorn
+        
+            sudo docker compose up -d --force-recreat
         "
