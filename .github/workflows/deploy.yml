@@ -33,7 +33,7 @@ jobs:
         poetry install
     - name: Run Tests
       env:
-        SECRET_KEY: "django-insecure-or$yanc)@^jobzmdv)yn0@ue7-(!uve1m&gny&e6cdvkl$z5=7"
+        SECRET_KEY: {{ secrets.SECRET_KEY }}
         DEBUG: "True"
         DB_NAME: "postgres"
         DB_USER: "postgres"
