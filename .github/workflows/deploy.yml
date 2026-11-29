@@ -44,6 +44,7 @@ jobs:
         CELERY_BROKER_URL: "redis://redis:6379/0"
         CELERY_RESULT_BACKEND: "redis://redis:6379/0"
       run: |
+        poetry run python manage.py migrate
         poetry run python manage.py test
 
   deploy:
