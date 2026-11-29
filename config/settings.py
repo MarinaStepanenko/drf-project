@@ -14,7 +14,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 INSTALLED_APPS = [
@@ -87,8 +87,8 @@ DATABASES = {
         "NAME": os.getenv("DB_NAME"),
         "USER": os.getenv("DB_USER"),
         "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": os.getenv("DB_HOST"),
-        "PORT": os.getenv("DB_PORT"),
+        "HOST": "db",
+        "PORT": 5432,
         "OPTIONS": {
             "client_encoding": "UTF8",
         },
@@ -127,11 +127,14 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 STATIC_URL = "static/"
 
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+#MAILERS = {
+    #"default": {
+        #"BACKEND": "django.core.mail.backends.console.EmailBackend",
+    #},
+#}
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
 AUTH_USER_MODEL = "users.User"
 
 
@@ -142,6 +145,7 @@ CELERY_TASK_TIME_LIMIT = 30 * 60
 
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND")
+
 
 CELERY_BEAT_SCHEDULE = {
     "deactivate-inactive-users-every-day": {

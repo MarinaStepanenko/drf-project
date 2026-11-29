@@ -1,5 +1,3 @@
-from tkinter.font import names
-
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
