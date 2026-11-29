@@ -2,7 +2,7 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ "main", "develop" ]
+    branches: ["develop" ]
 
 jobs:
   test:
@@ -65,10 +65,26 @@ jobs:
     - name: Deploy to Server
       run: |
         ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }} "
-          mkdir -p /home/stepa/drf-project
-          cd /home/stepa/drf-project &&
-          git pull origin develop &&
-          poetry install &&
-          poetry run python manage.py migrate &&
-          sudo systemctl restart gunicorn
+         set -e
+            mkdir -p /home/stepa/drf-project
+            cd /home/stepa/drf-project
+
+            # Добавляем GitHub в доверенные хосты, чтобы git clone не завис
+            mkdir -p ~/.ssh
+            ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+
+            # Клонируем в текущую папку (.), только если проект еще не скачан
+            if [ ! -d .git ]; then
+              git clone git@github.com:MarinaStepanenko/drf-project.git .
+            fi
+
+            # Обновляем код до актуального состояния ветки develop
+            git fetch origin develop
+            git checkout develop
+            git reset --hard origin/develop
+
+            poetry install --without dev --no-interaction
+            poetry run python manage.py migrate --noinput
+            poetry run python manage.py collectstatic --noinput
+            sudo systemctl restart gunicorn
         "
