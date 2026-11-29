@@ -65,7 +65,8 @@ jobs:
     - name: Deploy to Server
       run: |
         ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }} "
-          cd /home/yc-user/drf-project &&
+          mkdir -p /home/stepa/drf-project
+          cd /home/stepa/drf-project &&
           git pull origin develop &&
           poetry install &&
           poetry run python manage.py migrate &&
