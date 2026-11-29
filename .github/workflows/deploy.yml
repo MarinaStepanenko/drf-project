@@ -40,7 +40,7 @@ jobs:
         DB_NAME: "postgres"
         DB_USER: "postgres"
         DB_PASSWORD: "postgres"
-        DB_HOST: "postgres"
+        DB_HOST: "127.0.0.1"
         DB_PORT: "5432"
         STRIPE_SECRET_KEY: "pk_test_51Uf23zGvliiGFqc89WLnQJtLKmNQKFSKgwLdSGCHzOzuMsbZ6ZUVkx6ISV0UEhsxHqCGResT8ak7z2bWZWtYMPcJ00gcAzeXkU"
         CELERY_BROKER_URL: "redis://redis:6379/0"
