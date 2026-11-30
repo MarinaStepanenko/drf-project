@@ -123,4 +123,14 @@ jobs:
             sleep 5
           done
           echo 'OK: приложение отвечает на http://127.0.0.1/api/docs/'
+
+          echo '--- Диагностика сети ---'
+          sudo ufw status verbose 2>&1 || true
+          echo '--- iptables ---'
+          sudo iptables -S 2>&1 | head -100 || true
+          echo '--- listening ports ---'
+          sudo ss -tlnp 2>&1 | grep -E ':(22|80|8000)' || true
+          echo '--- server public ip ---'
+          curl -sS -m 10 https://ifconfig.me 2>&1 || true
+          echo
         "
