@@ -14,7 +14,8 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = ['81.26.181.42', 'localhost', '127.0.0.1']
+
 
 
 INSTALLED_APPS = [
