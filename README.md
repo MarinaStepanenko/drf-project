@@ -16,12 +16,13 @@
 - PostgreSQL (для Docker)
 - Redis (как брокер сообщений для Celery)
 - Celery, Celery Beat
+- Nginx (как reverse-proxy)
+- Gunicorn (как WSGI-сервер)
 - Docker, Docker Compose
 
 ## 🚀 Запуск проекта через Docker (Рекомендуемый способ)
 
-Для запуска всего проекта (Django, PostgreSQL, Redis, Celery) одной командой выполните следующие шаги:
-
+Для запуска всего проекта (Django, PostgreSQL, Redis, Celery, Nginx) одной командой выполните следующие шаги:
 1. **Установите Docker Desktop** (если он еще не установлен).
 2. **Создайте файл `.env`** в корне проекта (рядом с `manage.py`) и заполните его по примеру:
    ```env
@@ -36,128 +37,52 @@
    
    CELERY_BROKER_URL=redis://redis:6379/0
    CELERY_RESULT_BACKEND=redis://redis:6379/0
-   
-## 🖥️ Развертывание на сервере (Ubuntu)
+   ```
+3. **Запустите контейнеры**:
+   ```bash
+   docker compose up -d --build
+   ```
+4. **Проект будет доступен по адресу:**
+- API документация (Swagger): http://localhost/api/docs/
 
-Инструкция по развертыванию проекта на удаленном сервере (VPS) под управлением Ubuntu с использованием Gunicorn и Nginx.
+- Админка: http://localhost/admin/
+   
+## 🖥️ Развертывание на сервере (Ubuntu) через CI/CD
+
+Инструкция по настройке удаленного сервера и автоматическому деплою через GitHub Actions.
 
 ### 1. Подготовка сервера
-Подключитесь к серверу по SSH (замените `путь_к_ключу` и `IP_СЕРВЕРА` на свои данные):
+Подключитесь к серверу по SSH:
 ```bash
-ssh -i путь_к_ключу yc-user@IP_СЕРВЕРА
+ssh -i путь_к_ключу stepa@IP_СЕРВЕРА
 ```
-### 1. Обновите систему и установите необходимые пакеты
-
-Подключитесь к серверу по SSH и выполните обновление системы, а также установку всех необходимых пакетов (Python, Nginx, Git, PostgreSQL и Redis):
+Обновите систему и установите **Docker** и **Docker Compose** (это единственное, что нужно на сервере):
 
 ```bash
 sudo apt update && sudo apt upgrade -y
-sudo apt install python3-pip python3-venv nginx git postgresql redis-server -y
+sudo apt install docker.io docker-compose -y
+sudo systemctl enable docker
+sudo systemctl start docker
 ```
-### 2. Настройка базы данных PostgreSQL
+### 2. Клонирование проекта
 
-Зайдите в консоль PostgreSQL:
-```bash
-sudo -u postgres psql
-```
-Создайте базу данных и пользователя (замените `ваш_пароль` на надежный пароль):
-
-```sql
-CREATE DATABASE drf_db;
-CREATE USER drf_user WITH PASSWORD 'ваш_пароль';
-ALTER ROLE drf_user SET client_encoding TO 'utf8';
-ALTER ROLE drf_user SET default_transaction_isolation TO 'read committed';
-ALTER ROLE drf_user SET timezone TO 'UTC';
-GRANT ALL PRIVILEGES ON DATABASE drf_db TO drf_user;
-\q
-```
-### 3. Клонирование проекта и настройка окружения
-
-Клонируйте репозиторий и перейдите в папку проекта:
+Клонируйте репозиторий на сервер:
 
 ```bash
 cd ~
 git clone https://github.com/ВашНик/ВашРепозиторий.git drf-project
 cd drf-project
 ```
-Создайте файл `.env` на сервере (используйте `.env.example` как шаблон).
+Создайте файл `.env` на сервере (используйте `.env.example` как шаблон). Убедитесь, что в нём указаны правильные пароли для базы данных.
 
-В поле `DB_HOST` укажите `localhost`.
-В поле `DB_NAME` — `drf_db`, `DB_USER` — `drf_user`, `DB_PASSWORD` — ваш пароль.
-
-Выполните миграции и соберите статику:
-
-```bash
-poetry run python manage.py migrate
-poetry run python manage.py collectstatic --noinput
-```
-### 4. Настройка Gunicorn
-
-Создайте файл сервиса:
-
-```bash
-sudo nano /etc/systemd/system/gunicorn.service
-```
-Вставьте следующий код (замените `yc-user` и пути, если используете другого пользователя):
-
-```ini
-[Unit]
-Description=gunicorn daemon for drf-project
-After=network.target
-
-[Service]
-User=yc-user
-Group=www-data
-WorkingDirectory=/home/yc-user/drf-project
-ExecStart=/home/yc-user/drf-project/.venv/bin/gunicorn --access-logfile - --workers 3 --bind unix:/home/yc-user/drf-project/drf-project.sock config.wsgi:application
-
-[Install]
-WantedBy=multi-user.target
-```
-Запустите и включите автозапуск Gunicorn:
-
-```bash
-sudo systemctl start gunicorn
-sudo systemctl enable gunicorn
-```
-### 5. Настройка Nginx
-
-Создайте конфигурацию сайта:
-
-```bash
-sudo nano /etc/nginx/sites-available/drf-project
-```
-Вставьте следующий код (замените `ВАШ_IP_АДРЕС` на IP вашего сервера):
-
-```nginx
-server {
-    listen 80;
-    server_name ВАШ_IP_АДРЕС;
-
-    location = /favicon.ico { access_log off; log_not_found off; }
-    
-    location /static/ {
-        root /home/yc-user/drf-project;
-    }
-
-    location / {
-        include proxy_params;
-        proxy_pass http://unix:/home/yc-user/drf-project/drf-project.sock;
-    }
-}
-```
-Активируйте конфиг и перезапустите Nginx:
-
-```
-sudo ln -s /etc/nginx/sites-available/drf-project /etc/nginx/sites-enabled/
-sudo systemctl restart nginx
-```
-### 6. Автоматический деплой (CI/CD)
+### 3. Настройка GitHub Actions (CI/CD)
 
 Для автоматического деплоя при пуше в ветку `develop` используется GitHub Actions (файл `.github/workflows/deploy.yml`).
 
-В настройках репозитория (**Settings -> Secrets and variables -> Actions**) должны быть добавлены следующие секреты:
+В настройках репозитория (**Settings -> Secrets and variables -> Actions**) добавьте следующие секреты:
 
 - `SSH_PRIVATE_KEY` — приватный SSH-ключ сервера.
 - `SERVER_IP` — IP-адрес сервера.
-- `SERVER_USER` — `yc-user`.
+- `SERVER_USER` — `stepa`.
+
+**Как это работает:** при каждом пуше в ветку `develop` GitHub Actions запускает тесты. Если они проходят успешно, workflow заходит на ваш сервер по SSH и выполняет команду `docker compose up -d --build`, обновляя проект.
