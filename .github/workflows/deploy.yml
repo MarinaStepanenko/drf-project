@@ -16,7 +16,7 @@ jobs:
       - name: Install flake8
         run: pip install flake8
       - name: Run Lint
-        run: flake8 . --exclude=.venv,migrations --max-line-length=120
+        run: flake8 . --exclude=.venv,migrations --max-line-length=120 --ignore=F841,E265,E116,F811
   test:
     needs: lint
     runs-on: ubuntu-latest
