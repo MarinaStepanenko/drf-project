@@ -12,9 +12,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False").lower() in ("1", "true", "yes")
 
-ALLOWED_HOSTS = ["81.26.181.29", "localhost", "127.0.0.1"]
+# Можно ограничить через ALLOWED_HOSTS в .env (например, "example.com,1.2.3.4").
+ALLOWED_HOSTS = [host.strip() for host in os.getenv("ALLOWED_HOSTS", "*").split(",") if host.strip()]
 
 
 INSTALLED_APPS = [
