@@ -14,8 +14,7 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['81.26.181.42', 'localhost', '127.0.0.1']
-
+ALLOWED_HOSTS = ["81.26.181.42", "localhost", "127.0.0.1"]
 
 
 INSTALLED_APPS = [
@@ -130,9 +129,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # MAILERS = {
-    # "default": {
-        # "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    # },
+# "default": {
+# "BACKEND": "django.core.mail.backends.console.EmailBackend",
+# },
 # }
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
