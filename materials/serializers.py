@@ -13,12 +13,6 @@ class LessonSerializer(ModelSerializer):
         validators = [UrlValidator(field="video_url")]
 
 
-class CourseSerializer(ModelSerializer):
-    class Meta:
-        model = Course
-        fields = "__all__"
-
-
 class CourseDetailSerializer(ModelSerializer):
     lessons = LessonSerializer(many=True, read_only=True)
     count_lessons_in_course = SerializerMethodField()

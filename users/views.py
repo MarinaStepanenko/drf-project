@@ -1,5 +1,3 @@
-from itertools import product
-
 import stripe
 from django.conf import settings
 from django_filters.rest_framework import DjangoFilterBackend
@@ -82,7 +80,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
                 {"payment_url": session.url}, status=status.HTTP_201_CREATED
             )
 
-        except stripe.error.StripeError as e:
+        except stripe.error.StripeError:
             return Response(
                 {"error": "Внутренняя ошибка"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,

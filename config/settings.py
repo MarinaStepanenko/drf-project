@@ -128,11 +128,11 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
-#MAILERS = {
-    #"default": {
-        #"BACKEND": "django.core.mail.backends.console.EmailBackend",
-    #},
-#}
+# MAILERS = {
+    # "default": {
+        # "BACKEND": "django.core.mail.backends.console.EmailBackend",
+    # },
+# }
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
