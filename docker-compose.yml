@@ -36,6 +36,9 @@ services:
       - "8000:8000"
     env_file:
       - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
     depends_on:
       db:
         condition: service_healthy
@@ -58,6 +61,9 @@ services:
       - .:/app
     env_file:
       - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
     depends_on:
       - redis
       - db
@@ -69,6 +75,9 @@ services:
       - .:/app
     env_file:
       - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
     depends_on:
       - redis
       - db

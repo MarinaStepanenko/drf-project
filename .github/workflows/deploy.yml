@@ -84,24 +84,43 @@ jobs:
     - name: Deploy to Server
       run: |
         ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }} "
-         set -e
-            mkdir -p /home/stepa/drf-project
-            cd /home/stepa/drf-project
+          set -e
+          mkdir -p /home/stepa/drf-project
+          cd /home/stepa/drf-project
 
-            # Добавляем GitHub в доверенные хосты, чтобы git clone не завис
-            mkdir -p ~/.ssh
-            ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          # Добавляем GitHub в доверенные хосты, чтобы git clone не завис
+          mkdir -p ~/.ssh
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
 
-            # Клонируем в текущую папку (.), только если проект еще не скачан
-            if [ ! -d .git ]; then
-              git clone https://github.com/MarinaStepanenko/drf-project.git .
+          # Клонируем в текущую папку (.), только если проект еще не скачан
+          if [ ! -d .git ]; then
+            git clone https://github.com/MarinaStepanenko/drf-project.git .
+          fi
+
+          # Обновляем код до актуального состояния ветки develop
+          git fetch origin develop
+          git checkout develop
+          git reset --hard origin/develop
+
+          echo '--- Сборка образов ---'
+          sudo docker compose build
+
+          echo '--- Запуск контейнеров ---'
+          sudo docker compose up -d --force-recreate --remove-orphans
+
+          echo '--- Статус контейнеров ---'
+          sudo docker compose ps -a
+
+          echo '--- Проверка, что приложение отвечает через nginx ---'
+          attempts=0
+          until curl -fsS -o /dev/null http://127.0.0.1/api/docs/; do
+            attempts=\$((attempts+1))
+            if [ \$attempts -ge 10 ]; then
+              echo '!!! Приложение не отвечает. Последние логи:'
+              sudo docker compose logs --tail=150
+              exit 1
             fi
-
-            # Обновляем код до актуального состояния ветки develop
-            git fetch origin develop
-            git checkout develop
-            git reset --hard origin/develop
-
-        
-            sudo docker compose up -d --force-recreate
+            sleep 5
+          done
+          echo 'OK: приложение отвечает на http://127.0.0.1/api/docs/'
         "
