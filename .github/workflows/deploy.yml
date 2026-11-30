@@ -56,16 +56,15 @@ jobs:
       run: |
         poetry run python manage.py migrate --noinput
         poetry run python manage.py test
-
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build . -t drf-project:latest
   deploy:
-    build:
-      needs: build
-      runs-on: ubuntu-latest
-      steps:
-        - uses: actions/checkout@v4
-        - name: Build Docker image
-          run: docker build . -t drf-project:latest
-    needs: test # Запустится ТОЛЬКО если тесты прошли (зеленая галочка)
+    needs: build
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'
 
